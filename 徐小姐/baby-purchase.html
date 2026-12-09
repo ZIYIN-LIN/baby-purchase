@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#24476b">
+<title>寶寶採購管理</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+ --blue:#24476b;
+ --bg:#f4f6fa;
+ --text:#263247;
+ --border:#e2e7ed;
+}
+
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;
+ font-size:15px;
+ padding-bottom:85px;
+}
+
+header{
+ background:var(--blue);
+ color:white;
+ padding:22px 18px;
+}
+
+header h1{
+ font-size:22px;
+ margin:0 0 5px;
+}
+
+header p{
+ margin:0;
+ font-size:12px;
+ opacity:.85;
+}
+
+main{
+ width:100%;
+ max-width:520px;
+ margin:auto;
+ padding:14px;
+}
+
+.card{
+ background:white;
+ border-radius:15px;
+ padding:16px;
+ margin-bottom:14px;
+ box-shadow:0 2px 10px #172b4d0d;
+}
+
+h2{
+ font-size:17px;
+ margin:0 0 14px;
+}
+
+label{
+ display:block;
+ font-size:13px;
+ margin:12px 0 6px;
+ color:#536174;
+}
+
+input,select,textarea{
+ width:100%;
+ min-width:0;
+ min-height:45px;
+ padding:11px;
+ border:1px solid #d9e0e8;
+ border-radius:9px;
+ font-size:16px;
+ background:white;
+ color:var(--text);
+}
+
+textarea{min-height:70px}
+
+input:focus,select:focus{
+ outline:2px solid #b5cce3;
+ border-color:var(--blue);
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:11px 14px;
+ min-height:43px;
+ background:#e4eaf1;
+ color:var(--blue);
+ font-weight:600;
+ font-size:14px;
+ cursor:pointer;
+}
+
+button:active{transform:scale(.98)}
+
+.primary{
+ background:var(--blue);
+ color:white;
+}
+
+.danger{
+ background:#a83b35;
+ color:white;
+}
+
+.item{
+ border:1px solid var(--border);
+ border-radius:11px;
+ padding:11px;
+ margin:10px 0;
+}
+
+.itemgrid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+
+.itemgrid input:first-child{
+ grid-column:1/-1;
+}
+
+.item .row{
+ display:flex;
+ gap:8px;
+ margin-top:9px;
+ align-items:center;
+}
+
+.item select{flex:1}
+
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+}
+
+.small{
+ font-size:12px;
+ color:#748094;
+}
+
+.stat{
+ font-size:28px;
+ font-weight:700;
+ color:var(--blue);
+}
+
+.record{
+ border-bottom:1px solid #edf0f4;
+ padding:14px 0;
+ overflow-wrap:anywhere;
+}
+
+.record:last-child{border-bottom:0}
+
+.tag{
+ font-size:12px;
+ padding:5px 9px;
+ border-radius:20px;
+ background:#fff0d7;
+ color:#94600c;
+}
+
+.good{
+ background:#e2f4e9;
+ color:#287747;
+}
+
+.bad{
+ background:#ffe6e3;
+ color:#a33c32;
+}
+
+.hidden{display:none!important}
+
+.bottom-nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ width:100%;
+ height:70px;
+ background:white;
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ box-shadow:0 -3px 15px #172b4d12;
+ padding-bottom:env(safe-area-inset-bottom);
+ z-index:100;
+}
+
+.nav-btn{
+ border-radius:0;
+ background:white;
+ color:#8190a1;
+ min-height:60px;
+ padding:7px 2px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ font-size:12px;
+}
+
+.nav-btn span:first-child{
+ font-size:21px;
+}
+
+.nav-btn.active{
+ color:var(--blue);
+ background:#eef3f9;
+}
+
+.full{
+ width:100%;
+ margin-top:12px;
+}
+
+.empty{
+ text-align:center;
+ color:#8994a3;
+ padding:25px 5px;
+ font-size:13px;
+}
+
+@media(min-width:521px){
+ main{padding-top:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🧸 寶寶採購管理</h1>
+ <p>Baby Purchase Log｜日常採購・月底對帳</p>
+</header>
+
+<main>
+
+<!-- 新增採購 -->
+<section id="add">
+
+ <div class="card">
+  <h2>🛒 消費資料</h2>
+
+  <div class="grid">
+   <div>
+    <label>消費日期</label>
+    <input type="date" id="date">
+   </div>
+   <div>
+    <label>消費時間</label>
+    <input type="time" id="time">
+   </div>
+  </div>
+
+  <label>店家名稱</label>
+  <input id="shop" placeholder="例如：全聯、藥局、百貨">
+
+  <div class="grid">
+   <div>
+    <label>刷卡總額 NT$</label>
+    <input id="total" type="number" min="0" placeholder="0">
+   </div>
+   <div>
+    <label>付款方式</label>
+    <select id="payment">
+     <option>僱主信用卡</option>
+     <option>現金</option>
+     <option>其他</option>
+    </select>
+   </div>
+  </div>
+
+  <label>用途／備註</label>
+  <input id="note" placeholder="例如：寶寶日常用品">
+
+  <label>收據整理狀態</label>
+  <select id="receipt">
+   <option>待月底整理</option>
+   <option>已整理完成</option>
+   <option>無收據</option>
+  </select>
+
+  <label>收據袋編號</label>
+  <input id="bag" placeholder="例如：2026-12-A">
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <h2>📦 商品明細</h2>
+   <button onclick="addItem()">＋ 加商品</button>
+  </div>
+
+  <div id="items"></div>
+
+  <div class="row">
+   <span>商品合計</span>
+   <strong id="itemSum">NT$0</strong>
+  </div>
+ </div>
+
+ <button class="primary full" onclick="savePurchase()">
+  儲存這筆採購
+ </button>
+
+</section>
+
+<!-- 採購紀錄 -->
+<section id="list" class="hidden">
+ <div class="card">
+  <h2>📋 採購紀錄</h2>
+  <label>篩選月份</label>
+  <input type="month" id="filterMonth" onchange="render()">
+  <div id="records"></div>
+ </div>
+</section>
+
+<!-- 月報表 -->
+<section id="report" class="hidden">
+ <div class="card">
+  <h2>📊 每月消費統計</h2>
+
+  <label>選擇月份</label>
+  <input type="month" id="reportMonth" onchange="renderReport()">
+
+  <p class="small">當月採購總額</p>
+  <div class="stat" id="monthTotal">NT$0</div>
+  <p class="small" id="monthCount">0 筆交易</p>
+
+  <hr style="border:0;border-top:1px solid #eee">
+
+  <h2>商品分類統計</h2>
+  <div id="categories"></div>
+
+  <button class="primary full" onclick="exportCSV()">
+   📥 匯出採購 CSV
+  </button>
+ </div>
+</section>
+
+<!-- 信用卡對帳 -->
+<section id="check" class="hidden">
+ <div class="card">
+  <h2>💳 信用卡帳單核對</h2>
+
+  <p class="small">
+   輸入帳單上的交易金額，選擇對應的採購紀錄。
+  </p>
+
+  <label>選擇採購交易</label>
+  <select id="checkId"></select>
+
+  <label>信用卡帳單金額 NT$</label>
+  <input id="statementAmount" type="number" placeholder="輸入帳單金額">
+
+  <button class="primary full" onclick="checkPurchase()">
+   開始核對
+  </button>
+
+  <div id="checkResult" style="margin-top:15px"></div>
+ </div>
+</section>
+
+</main>
+
+<!-- 手機底部導覽 -->
+<nav class="bottom-nav">
+ <button class="nav-btn active" onclick="showTab('add',this)">
+  <span>➕</span>
+  <span>新增採購</span>
+ </button>
+
+ <button class="nav-btn" onclick="showTab('list',this)">
+  <span>📋</span>
+  <span>採購紀錄</span>
+ </button>
+
+ <button class="nav-btn" onclick="showTab('report',this)">
+  <span>📊</span>
+  <span>月報表</span>
+ </button>
+
+ <button class="nav-btn" onclick="showTab('check',this)">
+  <span>💳</span>
+  <span>信用卡對帳</span>
+ </button>
+</nav>
+
+<script>
+const KEY="babyPurchaseData";
+
+let purchases=JSON.parse(
+ localStorage.getItem(KEY)||"[]"
+);
+
+function saveData(){
+ localStorage.setItem(KEY,JSON.stringify(purchases));
+}
+
+function today(){
+ const d=new Date();
+ const offset=d.getTimezoneOffset();
+ return new Date(d.getTime()-offset*60000)
+  .toISOString().slice(0,10);
+}
+
+document.getElementById("date").value=today();
+
+document.getElementById("time").value=
+ new Date().toTimeString().slice(0,5);
+
+document.getElementById("reportMonth").value=
+ today().slice(0,7);
+
+document.getElementById("filterMonth").value=
+ today().slice(0,7);
+
+function showTab(id,btn){
+ document.querySelectorAll("main section")
+ .forEach(s=>s.classList.add("hidden"));
+
+ document.getElementById(id).classList.remove("hidden");
+
+ document.querySelectorAll(".nav-btn")
+ .forEach(b=>b.classList.remove("active"));
+
+ btn.classList.add("active");
+
+ render();
+ renderReport();
+
+ window.scrollTo(0,0);
+}
+
+function addItem(){
+ const div=document.createElement("div");
+ div.className="item";
+
+ div.innerHTML=`
+  <div class="itemgrid">
+   <input placeholder="商品名稱">
+   <input type="number" min="1" value="1" placeholder="數量">
+   <input type="number" min="0" placeholder="單價">
+  </div>
+
+  <div class="row">
+   <select>
+    <option>食品／飲品</option>
+    <option>尿布／清潔</option>
+    <option>衣物</option>
+    <option>醫療／藥品</option>
+    <option>玩具／教具</option>
+    <option>外出／交通</option>
+    <option>其他</option>
+   </select>
+
+   <button class="danger"
+    onclick="this.closest('.item').remove();calc()">
+    刪除
+   </button>
+  </div>
+ `;
+
+ div.querySelectorAll("input").forEach(
+  x=>x.addEventListener("input",calc)
+ );
+
+ document.getElementById("items").appendChild(div);
+ calc();
+}
+
+function calc(){
+ let sum=0;
+
+ document.querySelectorAll(".item").forEach(div=>{
+  const v=div.querySelectorAll("input");
+  sum+=(Number(v[1].value)||0)*
+       (Number(v[2].value)||0);
+ });
+
+ document.getElementById("itemSum").textContent=
+  "NT$"+sum.toLocaleString();
+
+ return sum;
+}
+
+addItem();
+
+function savePurchase(){
+ const date=document.getElementById("date").value;
+ const time=document.getElementById("time").value;
+ const shop=document.getElementById("shop").value.trim();
+ const total=Number(document.getElementById("total").value);
+
+ if(!date||!time||!shop||
+    document.getElementById("total").value===""||
+    !Number.isFinite(total)||total<0){
+  alert("請填寫日期、時間、店家及有效的刷卡總額");
+  return;
+ }
+
+ const lines=[];
+
+ document.querySelectorAll(".item").forEach(div=>{
+  const v=div.querySelectorAll("input");
+  const name=v[0].value.trim();
+  const qty=Number(v[1].value);
+  const price=Number(v[2].value);
+  const category=div.querySelector("select").value;
+
+  if(name){
+   lines.push({
+    name,qty,price,category,
+    subtotal:qty*price
+   });
+  }
+ });
+
+ const id=date.replaceAll("-","")+"-"+
+  time.replace(":","")+"-"+
+  String(purchases.length+1).padStart(2,"0");
+
+ purchases.push({
+  id,date,time,shop,total,
+  payment:document.getElementById("payment").value,
+  note:document.getElementById("note").value,
+  receipt:document.getElementById("receipt").value,
+  bag:document.getElementById("bag").value,
+  lines,checked:false
+ });
+
+ saveData();
+
+ alert("採購已儲存！交易編號："+id);
+
+ document.getElementById("shop").value="";
+ document.getElementById("total").value="";
+ document.getElementById("note").value="";
+ document.getElementById("bag").value="";
+ document.getElementById("items").innerHTML="";
+
+ addItem();
+ render();
+ renderReport();
+}
+
+function render(){
+ const month=document.getElementById("filterMonth").value;
+ const box=document.getElementById("records");
+
+ box.innerHTML="";
+
+ const data=purchases
+  .filter(p=>!month||p.date.startsWith(month))
+  .slice().reverse();
+
+ if(!data.length){
+  box.innerHTML='<div class="empty">目前沒有採購紀錄</div>';
+ }
+
+ data.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="record";
+
+  const items=p.lines.map(x=>
+   `${x.name} × ${x.qty} (NT$${x.subtotal.toLocaleString()})`
+  ).join("、")||"尚未填商品";
+
+  div.innerHTML=`
+   <div class="row">
+    <strong>${escapeHTML(p.shop)}</strong>
+    <strong>NT$${p.total.toLocaleString()}</strong>
+   </div>
+
+   <div class="small">
+    ${p.date} ${p.time}｜${escapeHTML(p.id)}
+   </div>
+
+   <p style="font-size:13px">${escapeHTML(items)}</p>
+
+   <div class="row">
+    <span class="tag">${escapeHTML(p.receipt||"")}</span>
+    <button class="danger"
+     onclick="deletePurchase('${escapeHTML(p.id)}')">
+     刪除
+    </button>
+   </div>
+  `;
+
+  box.appendChild(div);
+ });
+
+ updateCheckSelect();
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function deletePurchase(id){
+ if(!confirm("確定刪除這筆採購？"))return;
+
+ purchases=purchases.filter(p=>p.id!==id);
+
+ saveData();
+ render();
+ renderReport();
+}
+
+function renderReport(){
+ const month=document.getElementById("reportMonth").value;
+ if(!month)return;
+
+ const data=purchases.filter(
+  p=>p.date.startsWith(month)
+ );
+
+ const sum=data.reduce((a,p)=>a+p.total,0);
+
+ document.getElementById("monthTotal").textContent=
+  "NT$"+sum.toLocaleString();
+
+ document.getElementById("monthCount").textContent=
+  data.length+" 筆交易";
+
+ const cats={};
+
+ data.forEach(p=>{
+  p.lines.forEach(x=>{
+   cats[x.category]=(cats[x.category]||0)+x.subtotal;
+  });
+ });
+
+ const box=document.getElementById("categories");
+ box.innerHTML="";
+
+ if(!Object.keys(cats).length){
+  box.innerHTML='<div class="empty">尚無商品分類資料</div>';
+  return;
+ }
+
+ Object.entries(cats).forEach(([k,v])=>{
+  const p=document.createElement("p");
+  p.textContent=k+"：NT$"+v.toLocaleString();
+  box.appendChild(p);
+ });
+}
+
+function updateCheckSelect(){
+ const s=document.getElementById("checkId");
+ s.innerHTML="";
+
+ purchases.slice().reverse().forEach(p=>{
+  const o=document.createElement("option");
+  o.value=p.id;
+  o.textContent=
+   `${p.date} ${p.shop} NT$${p.total.toLocaleString()}`;
+  s.appendChild(o);
+ });
+}
+
+function checkPurchase(){
+ const p=purchases.find(
+  x=>x.id===document.getElementById("checkId").value
+ );
+
+ const raw=document.getElementById("statementAmount").value;
+ const amount=Number(raw);
+ const out=document.getElementById("checkResult");
+
+ if(!p||raw===""||!Number.isFinite(amount)||amount<0){
+  out.textContent="請選擇交易並輸入有效帳單金額";
+  return;
+ }
+
+ const diff=amount-p.total;
+ p.checked=(diff===0);
+
+ saveData();
+
+ out.innerHTML=diff===0
+  ?'<span class="tag good">✓ 金額相符</span>'
+  :`<span class="tag bad">有差異：NT$${diff.toLocaleString()}</span>`;
+}
+
+function exportCSV(){
+ const month=document.getElementById("reportMonth").value;
+
+ const data=purchases.filter(
+  p=>p.date.startsWith(month)
+ );
+
+ if(!data.length){
+  alert("這個月份沒有採購資料");
+  return;
+ }
+
+ const rows=[
+  ["交易編號","日期","時間","店家","總額","付款方式",
+   "備註","收據狀態","收據袋","商品","數量","單價",
+   "分類","小計","對帳狀態"]
+ ];
+
+ data.forEach(p=>{
+  if(p.lines.length){
+   p.lines.forEach(x=>{
+    rows.push([
+     p.id,p.date,p.time,p.shop,p.total,p.payment,
+     p.note,p.receipt,p.bag,x.name,x.qty,x.price,
+     x.category,x.subtotal,p.checked?"已核對":"未核對"
+    ]);
+   });
+  }else{
+   rows.push([
+    p.id,p.date,p.time,p.shop,p.total,p.payment,
+    p.note,p.receipt,p.bag,"","","","","",
+    p.checked?"已核對":"未核對"
+   ]);
+  }
+ });
+
+ const csv="\uFEFF"+rows.map(row=>
+  row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"')
+   .join(",")
+ ).join("\r\n");
+
+ const blob=new Blob([csv],{
+  type:"text/csv;charset=utf-8;"
+ });
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="寶寶採購紀錄_"+month+".csv";
+ a.click();
+
+ URL.revokeObjectURL(url);
+}
+
+render();
+renderReport();
+</script>
+
+</body>
+</html>
