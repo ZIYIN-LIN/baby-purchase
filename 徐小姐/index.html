@@ -200,6 +200,12 @@ function calc(){
  sum+=(Number(v[1].value)||0)*(Number(v[2].value)||0);
  });
  document.getElementById("itemSum").textContent="NT$"+sum.toLocaleString();
+ // 只有一個商品時，刷卡總額自動帶入第一筆商品單價
+ const rows=document.querySelectorAll(".item");
+ if(rows.length===1){
+ const p=rows[0].querySelectorAll("input")[2].value;
+ if(p!=="") document.getElementById("total").value=p;
+ }
  return sum;
 }
 addItem();
